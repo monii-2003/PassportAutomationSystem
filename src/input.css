@@ -1,0 +1,6 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Project-specific small utilities */
+.tw-btn { @apply tw-bg-blue-600 tw-text-white tw-px-4 tw-py-2 tw-rounded; }

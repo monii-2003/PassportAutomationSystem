@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Applications Dashboard</title>
+  <link rel="stylesheet" href="tailwind.css">
+  <link rel="stylesheet" href="passport-bg.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="passport-bg tw-container tw-mx-auto tw-px-4 tw-mt-8 tw-py-6 tw-rounded">
+    <div class="passport-stamps"></div>
+    <div class="tw-flex tw-justify-between tw-items-center tw-mb-4">
+      <h1 class="tw-text-2xl tw-font-semibold">Passport Applications Dashboard</h1>
+      <div class="tw-flex tw-gap-2">
+        <input id="searchInput" class="tw-border tw-rounded tw-px-3 tw-py-2" placeholder="Search name or passport...">
+        <button id="clearSearch" class="tw-bg-gray-200 tw-px-3 tw-py-2 tw-rounded">Clear</button>
+      </div>
+    </div>
+
+    <div class="tw-overflow-x-auto">
+      <table class="tw-min-w-full tw-divide-y tw-divide-gray-200 tw-border">
+        <thead class="tw-bg-blue-600 tw-text-white">
+          <tr>
+            <th class="tw-px-4 tw-py-2 tw-text-left">Name</th>
+            <th class="tw-px-4 tw-py-2 tw-text-left">Address</th>
+            <th class="tw-px-4 tw-py-2 tw-text-left">Passport Number</th>
+            <th class="tw-px-4 tw-py-2 tw-text-left">Status</th>
+            <th class="tw-px-4 tw-py-2 tw-text-left">Action</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody" class="tw-bg-white"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    let allApps = [];
+    async function loadApplications() {
+      const res = await fetch('/applications');
+      allApps = await res.json();
+      renderTable(allApps);
+    }
+
+    function renderTable(apps) {
+      const tableBody = document.getElementById('tableBody');
+      tableBody.innerHTML = '';
+      if (!apps.length) {
+        tableBody.innerHTML = `<tr><td class="tw-p-4" colspan="5">No applications found.</td></tr>`;
+        return;
+      }
+      apps.forEach(app => {
+        tableBody.innerHTML += `
+          <tr>
+            <td class="tw-px-4 tw-py-2 tw-align-middle">
+              ${app.photo ? `<img src="${app.photo}" alt="photo" class="tw-w-12 tw-h-12 tw-object-cover tw-rounded tw-mr-2 inline-block"/>` : ''}
+              <div class="tw-inline-block tw-align-middle">${app.name}</div>
+            </td>
+            <td class="tw-px-4 tw-py-2">${app.address}</td>
+            <td class="tw-px-4 tw-py-2">${app.passportNumber}</td>
+            <td class="tw-px-4 tw-py-2 tw-font-semibold">${app.status}</td>
+            <td class="tw-px-4 tw-py-2">
+              <button class="tw-bg-green-500 tw-text-white tw-px-3 tw-py-1 tw-rounded" onclick="updateStatus('${app._id}', 'Approved')">✅ Approve</button>
+              <button class="tw-bg-yellow-500 tw-text-white tw-px-3 tw-py-1 tw-rounded" onclick="updateStatus('${app._id}', 'Rejected')">❌ Reject</button>
+              <button class="tw-bg-red-500 tw-text-white tw-px-3 tw-py-1 tw-rounded" onclick="deleteApplication('${app._id}')">🗑 Delete</button>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    // search
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      if (!q) return renderTable(allApps);
+      const filtered = allApps.filter(a => (a.name || '').toLowerCase().includes(q) || (a.passportNumber || '').toLowerCase().includes(q));
+      renderTable(filtered);
+    });
+    document.getElementById('clearSearch').addEventListener('click', () => { document.getElementById('searchInput').value=''; renderTable(allApps); });
+
+    async function updateStatus(id, status) {
+      await fetch(`/applications/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status })
+      });
+      loadApplications();
+    }
+
+    async function deleteApplication(id) {
+      if (!confirm("Are you sure to delete?")) return;
+      await fetch(`/applications/${id}`, { method: "DELETE" });
+      loadApplications();
+    }
+
+    loadApplications();
+  </script>
+</body>
+</html>

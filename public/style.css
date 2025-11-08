@@ -1,0 +1,61 @@
+/* Legacy styles: only apply when <html class="use-legacy"> is set */
+html.use-legacy body {
+  font-family: Arial, sans-serif;
+  padding: 20px;
+}
+
+html.use-legacy h1 {
+  text-align: center;
+}
+
+html.use-legacy form {
+  display: flex;
+  flex-direction: column;
+  width: 300px;
+  margin: auto;
+  gap: 10px;
+}
+
+html.use-legacy form input, html.use-legacy form button {
+  padding: 10px;
+  font-size: 16px;
+}
+
+html.use-legacy table {
+  margin: 20px auto;
+  border-collapse: collapse;
+  width: 80%;
+}
+
+html.use-legacy th {
+  background: #3498db;
+  color: white;
+}
+
+html.use-legacy td {
+  text-align: center;
+}
+
+html.use-legacy .status-pending {
+  color: orange;
+  font-weight: bold;
+}
+html.use-legacy .status-approved {
+  color: green;
+  font-weight: bold;
+}
+html.use-legacy .status-rejected {
+  color: red;
+  font-weight: bold;
+}
+
+html.use-legacy button {
+  padding: 5px 10px;
+  margin: 2px;
+  border: none;
+  cursor: pointer;
+  border-radius: 5px;
+}
+html.use-legacy button:nth-child(1) { background: #2ecc71; color: white; }
+html.use-legacy button:nth-child(2) { background: #e67e22; color: white; }
+html.use-legacy button:nth-child(3) { background: #e74c3c; color: white; }

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Passport Application</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="tailwind.css">
+  <!-- <link rel="stylesheet" href="prt-bg.css"> -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="passport-bg tw-max-w-lg tw-mx-auto tw-mt-6 tw-p-4 sm:tw-p-6 tw-bg-white tw-shadow-md tw-rounded" aria-label="Passport Application Form">
+    <div class="passport-stamps"></div>
+    <!-- Language toggle removed: only English remains -->
+    <h1 id="formTitle" class="tw-text-xl sm:tw-text-2xl tw-font-bold tw-text-center tw-mb-4">Passport Application</h1>
+    <form id="applicationForm" enctype="multipart/form-data" class="tw-grid tw-gap-3" autocomplete="off" aria-label="Passport Application">
+      <label for="email" class="tw-text-sm tw-font-medium" id="labelEmail">Email Address</label>
+      <input name="email" id="email" type="email" class="tw-border tw-rounded tw-px-2 tw-py-1 tw-text-sm" placeholder="Email Address" required aria-required="true">
+
+      <label for="name" class="tw-text-sm tw-font-medium" id="labelName">Full Name</label>
+      <input name="name" id="name" class="tw-border tw-rounded tw-px-2 tw-py-1 tw-text-sm" placeholder="Full Name" required aria-required="true">
+
+      <label for="address" class="tw-text-sm tw-font-medium" id="labelAddress">Address</label>
+      <input name="address" id="address" class="tw-border tw-rounded tw-px-2 tw-py-1 tw-text-sm" placeholder="Address" required aria-required="true">
+
+      <label for="passportNumber" class="tw-text-sm tw-font-medium" id="labelPassport">Passport Number</label>
+      <input name="passportNumber" id="passportNumber" class="tw-border tw-rounded tw-px-2 tw-py-1 tw-text-sm" placeholder="Passport Number" required aria-required="true">
+
+      <div class="tw-flex tw-items-center tw-gap-3">
+        <label for="photo" class="tw-text-sm tw-font-medium" id="labelPhoto">Photo</label>
+        <input type="file" name="photo" id="photo" accept="image/*" class="tw-border tw-rounded tw-px-2 tw-py-1 tw-text-sm tw-w-1/2" aria-describedby="labelPhoto">
+        <div id="photoPreview"></div>
+      </div>
+
+      <label for="dob" class="tw-text-sm tw-font-medium" id="labelDob">Date of Birth</label>
+      <input name="dob" id="dob" type="date" class="tw-border tw-rounded tw-px-2 tw-py-1 tw-text-sm" required aria-required="true">
+
+      <label for="gender" class="tw-text-sm tw-font-medium" id="labelGender">Gender</label>
+      <select name="gender" id="gender" class="tw-border tw-rounded tw-px-2 tw-py-1 tw-text-sm" required aria-required="true">
+        <option value="">Select Gender</option>
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+        <option value="Other">Other</option>
+      </select>
+
+      <label class="tw-flex tw-items-center tw-gap-2 tw-text-sm" id="labelTerms">
+        <input type="checkbox" name="terms" required aria-required="true">
+        <span>I agree to the terms & conditions</span>
+      </label>
+
+      <div class="tw-flex tw-gap-2">
+        <button type="button" id="previewBtn" class="tw-bg-gray-200 tw-text-blue-600 tw-px-3 tw-py-1 tw-rounded tw-w-full tw-text-sm" aria-label="Preview Application">Preview</button>
+        <button type="submit" class="tw-bg-blue-600 tw-text-white tw-px-3 tw-py-1 tw-rounded tw-w-full tw-text-sm" aria-label="Submit Application">Submit</button>
+        <button type="reset" class="tw-bg-gray-200 tw-text-blue-600 tw-px-3 tw-py-1 tw-rounded tw-w-full tw-text-sm" aria-label="Reset Form">Reset</button>
+      </div>
+    </form>
+    <div id="formMsg" class="tw-mt-3 tw-text-center tw-text-sm"></div>
+    <div id="refNumMsg" class="tw-mt-2 tw-text-center tw-text-sm tw-font-semibold tw-text-green-700"></div>
+    <div class="tw-text-center tw-mt-4">
+      <a href="Applications.html" class="tw-text-blue-600 tw-underline tw-text-sm" id="dashboardLink">Go to Dashboard</a>
+    </div>
+  </div>
+
+  <!-- Preview Modal -->
+  <div id="previewModal" class="tw-fixed tw-inset-0 tw-bg-black/50 tw-flex tw-items-center tw-justify-center tw-z-50 tw-hidden" aria-modal="true" role="dialog">
+    <div class="tw-bg-white tw-rounded tw-shadow-lg tw-p-6 tw-max-w-md tw-w-full tw-relative">
+      <button id="closePreview" class="tw-absolute tw-top-2 tw-right-2 tw-text-gray-500 tw-bg-gray-100 tw-rounded tw-px-2 tw-py-1" aria-label="Close Preview">&times;</button>
+      <h2 class="tw-text-lg tw-font-bold tw-mb-4" id="previewTitle">Application Preview</h2>
+      <div id="previewContent" class="tw-text-sm"></div>
+      <button id="printBtn" class="tw-bg-blue-600 tw-text-white tw-px-4 tw-py-2 tw-rounded tw-mt-4 tw-w-full" aria-label="Print Application">Print</button>
+    </div>
+  </div>
+
+  <script>
+    // Multi-language support
+    // Language support removed: only English remains
+
+    // Photo preview
+    document.getElementById('photo').addEventListener('change', function(e) {
+      const preview = document.getElementById('photoPreview');
+      preview.innerHTML = '';
+      const file = e.target.files[0];
+      if (file) {
+        const img = document.createElement('img');
+        img.src = URL.createObjectURL(file);
+        img.className = "tw-w-12 tw-h-12 tw-object-cover tw-rounded tw-border";
+        img.alt = "Photo Preview";
+        preview.appendChild(img);
+      }
+    });
+
+    // Reference number generator
+    function generateRefNum() {
+      // Simple: Date + random 4 digits
+      const now = Date.now();
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      return `REF${now}${rand}`;
+    }
+
+    // Preview modal logic
+    const previewModal = document.getElementById("previewModal");
+    const previewBtn = document.getElementById("previewBtn");
+    const closePreview = document.getElementById("closePreview");
+    const previewContent = document.getElementById("previewContent");
+    const printBtn = document.getElementById("printBtn");
+
+    previewBtn.onclick = function() {
+      // Gather form data
+      const form = document.getElementById("applicationForm");
+      const fd = new FormData(form);
+      let html = `
+        <div class="tw-grid tw-gap-2">
+          <div><strong>${translations[currentLang].labelEmail}:</strong> ${fd.get("email")}</div>
+          <div><strong>${translations[currentLang].labelName}:</strong> ${fd.get("name")}</div>
+          <div><strong>${translations[currentLang].labelAddress}:</strong> ${fd.get("address")}</div>
+          <div><strong>${translations[currentLang].labelPassport}:</strong> ${fd.get("passportNumber")}</div>
+          <div><strong>${translations[currentLang].labelDob}:</strong> ${fd.get("dob")}</div>
+          <div><strong>${translations[currentLang].labelGender}:</strong> ${fd.get("gender")}</div>
+          <div><strong>${translations[currentLang].labelPhoto}:</strong> `;
+      if (fd.get("photo") && fd.get("photo").name) {
+        html += `<span>${fd.get("photo").name}</span>`;
+      } else {
+        html += `<span>-</span>`;
+      }
+      html += `</div>
+          <div><strong>${translations[currentLang].labelTerms}:</strong> ${fd.get("terms") ? "✔" : "✖"}</div>
+        </div>
+      `;
+      previewContent.innerHTML = html;
+      previewModal.classList.remove("tw-hidden");
+    };
+    closePreview.onclick = function() {
+      previewModal.classList.add("tw-hidden");
+    };
+    printBtn.onclick = function() {
+      window.print();
+    };
+
+    // Form submit
+    document.getElementById('applicationForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const form = e.target;
+      const formData = new FormData(form);
+      // Add reference number to submission
+      const refNum = generateRefNum();
+      formData.append("referenceNumber", refNum);
+      const res = await fetch('/apply', { method: 'POST', body: formData });
+      const msg = document.getElementById('formMsg');
+      const refMsg = document.getElementById('refNumMsg');
+      if (res.ok) {
+        msg.textContent = currentLang === "en" ? "Application submitted!" : "आवेदन जमा हो गया!";
+        refMsg.textContent = (currentLang === "en" ? "Reference Number: " : "संदर्भ संख्या: ") + refNum;
+        form.reset();
+        document.getElementById('photoPreview').innerHTML = '';
+      } else {
+        msg.textContent = currentLang === "en" ? "Submission failed." : "जमा करना विफल रहा।";
+        refMsg.textContent = "";
+      }
+    });
+  </script>
+</body>
+</html>
